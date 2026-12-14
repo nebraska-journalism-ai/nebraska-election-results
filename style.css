@@ -78,3 +78,6 @@ td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
 footer.site { margin-top: 64px; border-top: 1px solid var(--rule); padding: 20px 0 32px; font-size: 13px; color: var(--muted); }
 footer.site p { margin: 4px 0; }
 footer.site .name { color: var(--ink); font-weight: 600; }
+
+.wordmark { display: inline-flex; align-items: center; gap: 10px; }
+.wordmark img { width: 28px; height: 28px; flex: none; }
