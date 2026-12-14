@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nebraska election results finder</title>
+  <meta name="claude:search" content="A search and lookup tool for Nebraska election results from 2002 to 2026, by race, candidate, county and election, taken from the Secretary of State's canvass books. Type a name, office or county to jump to its results, with county-by-county tables and vote shares. A plain, newspaper-style data app with tables and bars.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="finder.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to the results</a>
+  <header class="site">
+    <div class="wrap bar-row">
+      <a class="wordmark" href="https://github.com/nebraska-journalism-ai">Nebraska Journalism AI Workshop</a>
+      <a class="home" href="#start">Election results finder</a>
+    </div>
+  </header>
+  <main id="main" class="wrap">
+    <div class="finder" role="search">
+      <label for="q">Find a race, candidate, county or election</label>
+      <input id="q" type="search" autocomplete="off" placeholder="Try Fortenberry, Legislature District 29, Lancaster or 2018 primary" aria-controls="hits" aria-describedby="q-help">
+      <p id="q-help" class="note">Results appear as you type. Press Enter to open the first one.</p>
+      <ul id="hits" class="hits" hidden></ul>
+    </div>
+    <div id="view" aria-live="polite"><p class="note">Loading the results&hellip;</p></div>
+    <section class="about" aria-labelledby="about-h">
+      <h2 id="about-h">About the data</h2>
+      <p>County-by-county votes for President, U.S. Senate and House, the statewide offices, the Legislature, the State Board of Education and the University Regents, read from the Nebraska Secretary of State's canvass books. Data, method and every correction: <a href="https://github.com/nebraska-journalism-ai/nebraska-elections-data-archive">nebraska-elections-data-archive</a>.</p>
+      <ul>
+        <li><strong>23 of the 28 elections from 2000 to 2026 are here.</strong> The 2000 primary and general, 2002 general, 2006 primary and 2008 primary are not extracted yet. A missing election means not done yet, not no data.</li>
+        <li>Judicial retention, local contests and ballot measures are not included.</li>
+        <li>The 2002, 2004 and 2012 primaries print some races twice: once for the party's own voters and once for nonpartisan voters who took that party's ballot. A candidate's full primary vote is the two added together.</li>
+        <li>Winners are marked only where the book marks them (2024 general, 2026 primary and general). Elsewhere the tables show votes, not outcomes.</li>
+        <li>Candidate names are as printed. Spellings of one person are grouped into one page, and groupings that are still being checked say so.</li>
+      </ul>
+    </section>
+  </main>
+  <footer class="site">
+    <div class="wrap">
+      <p class="name">Nebraska Journalism AI Workshop</p>
+      <p>Open data and tools for Nebraska newsrooms.</p>
+      <p>In partnership with the College of Journalism and Mass Communications, University of Nebraska&ndash;Lincoln.</p>
+    </div>
+  </footer>
+  <script src="app.js"></script>
+</body>
+</html>
