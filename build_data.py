@@ -2,7 +2,7 @@
 
     python3 build_data.py ARCHIVE_DIR
 
-ARCHIVE_DIR is a checkout of nebraska-elections-data-archive (the refresh workflow checks out a tagged release).
+ARCHIVE_DIR is a checkout of nebraska-elections-data-archive (the refresh workflow checks out the newest release tag, or main).
 Writes data/races.json, data/elections.json, data/people.json and data/counties/<election>.json.
 """
 import csv
@@ -21,7 +21,17 @@ def read(path):
 
 def main(archive):
     archive = Path(archive)
-    people = {r["candidate"]: r for r in read(archive / "data" / "candidates.csv")}
+    # A few printed names belong to two people, so a name is matched together with the year (see candidates.ERRATA.md).
+    people_rows = read(archive / "data" / "candidates.csv")
+    by_name = defaultdict(list)
+    for p in people_rows:
+        by_name[p["candidate"]].append(p)
+
+    def person(name, year):
+        for p in by_name.get(name, []):
+            if p["first_year"] <= year <= p["last_year"]:
+                return p
+        return {}
     elections = read(archive / "data" / "elections.csv")
     rows = read(archive / "data" / "race_results.csv")
 
@@ -39,7 +49,7 @@ def main(archive):
         name = r["candidate"]
         if name not in race["_ix"]:
             race["_ix"][name] = len(race["cands"])
-            p = people.get(name, {})
+            p = person(name, r["election_date"][:4])
             race["cands"].append({"name": name, "party": r["party"], "pid": p.get("person_id", ""),
                                   "wi": r["is_write_in"] == "True", "win": r["winner"], "votes": None})
         ci = race["_ix"][name]
@@ -77,15 +87,16 @@ def main(archive):
     for ekey, byrace in counties.items():
         (OUT / "counties" / f"{ekey}.json").write_text(json.dumps(byrace, separators=(",", ":")))
     (OUT / "races.json").write_text(json.dumps(out_races, separators=(",", ":")))
+    # The 1916-1998 primaries are archived but not converted, so they have no date and no races.
     els = [{"key": f'{e["election_date"]}-{e["election_type"]}', "date": e["election_date"], "type": e["election_type"],
-            "year": e["year"], "book": e["book"], "pages": int(e["pages"]), "text_pages": int(e["text_pages"]),
-            "races": int(e["race_results_races"]), "source_url": e["source_url"]} for e in elections]
+            "year": e["year"], "book": e["book"], "book_title": e["book_title"], "pages": int(e["pages"]), "text_pages": int(e["text_pages"]),
+            "races": int(e["race_results_races"]), "source_url": e["source_url"]} for e in elections if e["election_date"]]
     (OUT / "elections.json").write_text(json.dumps(els, separators=(",", ":")))
     ppl = defaultdict(lambda: {"name": "", "spellings": [], "review": False})
-    for name, p in people.items():
+    for p in people_rows:
         d = ppl[p["person_id"]]
         d["name"] = p["display_name"]
-        d["spellings"].append(name)
+        d["spellings"].append(p["candidate"])
         d["review"] |= p["needs_review"] == "yes"
     (OUT / "people.json").write_text(json.dumps(ppl, separators=(",", ":")))
     print(len(out_races), "races,", len(counties), "elections with results,", len(ppl), "people")

@@ -1,7 +1,8 @@
 # Nebraska election results finder
 
-Look up how Nebraska voted, by race, candidate, county or election, 2002 to 2026: county-by-county votes for
-federal, statewide and legislative races from the Secretary of State's canvass books.
+Look up how Nebraska voted, by race, candidate, county or election: county-by-county votes from the Secretary of
+State's canvass books for President, Governor, U.S. Senate and U.S. House in every general election since 1916,
+and for every federal, statewide and legislative race, primaries included, from 2000 to 2026.
 
 **Live app:** https://nebraska-journalism-ai.github.io/nebraska-election-results/
 **Data:** [nebraska-elections-data-archive](https://github.com/nebraska-journalism-ai/nebraska-elections-data-archive)
@@ -13,9 +14,10 @@ CSVs; nothing runs on a server.
 
 - `build_data.py ARCHIVE_DIR` reads `race_results.csv`, `candidates.csv` and `elections.csv` and writes
   `data/races.json` (every race with candidate totals), `data/people.json` (spellings grouped into people),
-  `data/elections.json` and one `data/counties/<election>.json` per election, loaded only when needed.
-- `.github/workflows/refresh-data.yml` checks out the archive at its newest release tag (or a tag you name),
-  rebuilds `data/` and commits it. `data/ARCHIVE_VERSION` records which archive version the app shows.
+  `data/elections.json` and one `data/counties/<election>.json` per election, loaded only when needed. The
+  1916-1998 primaries are archived as PDFs but not converted, so they are left out.
+- `.github/workflows/refresh-data.yml` checks out the archive at its newest release tag (or a tag or branch you
+  name; `main` when there is no release yet), rebuilds `data/` and commits it. `data/ARCHIVE_VERSION` records which archive version the app shows.
 - Search runs in the browser over races, candidates, counties and elections; there is no search service.
 
 Pages: `#e-<date>-<type>` an election, `#r-<race_id>` a race (its id from `race_results.csv`), `#p-<person_id>`
