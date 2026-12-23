@@ -75,7 +75,7 @@
     }
     for (const r of RLIST) {
       const e = E[r.e];
-      items.push({ kind: eShort(e), label: raceName(r), sub: raceKind(r), href: `#r-${r.id}`, text: norm(`${raceName(r)} ${r.ballot} ${e.year} ${e.type} ${r.office === "Legislature" ? "legislative state senate" : ""} ${r.office === "U.S. House" ? "congress congressional" : ""}`), w: 1, t: e.date });
+      items.push({ kind: eShort(e), label: raceName(r), sub: raceKind(r), href: `#r-${r.id}`, text: norm(`${raceName(r)} ${r.ballot} ${e.year} ${e.type} ${r.cands.filter((c) => !c.wi).map((c) => c.name).join(" ")} ${r.office === "Legislature" ? "legislative state senate" : ""} ${r.office === "U.S. House" ? "congress congressional" : ""}`), w: 1, t: e.date });
     }
   }
 
@@ -141,7 +141,12 @@
   }
   window.addEventListener("hashchange", route);
 
+  const OLD = (e) => e.year < "2000";
   function sourceLine(e) {
+    if (/\.zip$/i.test(e.source_url)) {
+      const file = e.book_title.replace(/ in [^ ]+\.zip$/i, "");
+      return `<p class="note">Source: the Secretary of State's ${esc(eShort(e))} canvass book (a scanned PDF, ${e.pages} pages), the file &ldquo;${esc(file)}&rdquo; inside <a href="${esc(e.source_url)}">this zip file of older books</a>. Votes before 2000 were typed by hand from the page images.</p>`;
+    }
     return `<p class="note">Source: the Secretary of State's <a href="${esc(e.source_url)}">${esc(eShort(e))} canvass book</a> (PDF, ${e.pages} pages).</p>`;
   }
 
@@ -161,20 +166,27 @@
 
   function startView() {
     document.title = "Nebraska election results finder";
-    const years = [...new Set(ELIST.map((e) => e.year))];
+    const years = [...new Set(ELIST.map((e) => e.year))].sort().reverse();
+    const recent = years.filter((y) => y >= "2000"), older = years.filter((y) => y < "2000");
     const cell = (y, t) => {
       const e = ELIST.find((x) => x.year === y && x.type === t);
       if (!e) return "";
-      return e.races ? `<a href="#e-${esc(e.key)}">${t[0].toUpperCase() + t.slice(1)}</a>` : `<span title="Not extracted yet">${t[0].toUpperCase() + t.slice(1)}: not yet</span>`;
+      const name = t[0].toUpperCase() + t.slice(1);
+      return e.races ? `<a href="#e-${esc(e.key)}">${name}</a>` : `<span title="Not extracted yet">${name}: not yet</span>`;
     };
+    const first = years[years.length - 1], last = years[0];
     view.innerHTML = `
-      <h1>Who got the votes in Nebraska elections, 2002 to 2026</h1>
-      <p class="lede">Every county's votes for federal, statewide and legislative races in ${RLIST.length.toLocaleString("en-US")} races across ${ELIST.filter((e) => e.races).length} elections, from the Secretary of State's canvass books.</p>
+      <h1>Who got the votes in Nebraska elections, ${esc(first)} to ${esc(last)}</h1>
+      <p class="lede">Every county's votes in ${RLIST.length.toLocaleString("en-US")} races across ${ELIST.filter((e) => e.races).length} elections, from the Secretary of State's canvass books: President, Governor, U.S. Senate and U.S. House in every general election since ${esc(first)}, and from 2000 on the other statewide offices, the Legislature, the State Board of Education and the University Regents too, primaries included.</p>
       <h2>Pick an election</h2>
-      <div class="years">${years.map((y) => `<div><b>${y}</b>${cell(y, "primary")} ${cell(y, "general")}</div>`).join("")}</div>
+      <h3>2000 to ${esc(last)}: every race in the book</h3>
+      <div class="years">${recent.map((y) => `<div><b>${y}</b>${cell(y, "primary")} ${cell(y, "special")} ${cell(y, "general")}</div>`).join("")}</div>
+      <h3>${esc(first)} to 1998: general elections for President, Governor, U.S. Senate and U.S. House</h3>
+      <div class="years">${older.map((y) => `<div><b>${y}</b>${cell(y, "general")}</div>`).join("")}</div>
       <h2>Or start with</h2>
       <ul class="examples">
         <li><a href="#r-${esc((byElection["2026-11-03-general"] || []).find((r) => r.office === "Governor")?.id || "")}">The 2026 race for governor, county by county</a></li>
+        <li><a href="#r-${esc((byElection["1936-11-03-general"] || []).find((r) => r.office === "U.S. Senate")?.id || "")}">George Norris wins a fifth Senate term as an independent, 1936</a></li>
         <li><a href="#c-lancaster">Every race in Lancaster County</a></li>
         <li><a href="#p-${esc(Object.keys(P).find((k) => P[k].name === "Deb Fischer") || "")}">Every race Deb Fischer has been on the ballot for</a></li>
       </ul>`;
@@ -192,7 +204,7 @@
     view.innerHTML = `
       <p class="crumb"><a href="#start">All elections</a></p>
       <h1>${esc(eDate(e))} ${esc(e.type)}</h1>
-      <p class="sub">${races.length} races. ${e.type === "primary" ? "Partisan races are listed once for each party's ballot." : ""}</p>
+      <p class="sub">${races.length} race${races.length === 1 ? "" : "s"}. ${e.type === "primary" ? "Partisan races are listed once for each party's ballot." : ""}${OLD(e) ? "Only the races for President, Governor, U.S. Senate and U.S. House have been converted from this book." : ""}</p>
       ${sourceLine(e)}
       <div class="groups">${groups.map((g) => `<section><h3>${esc(g.office)}</h3><ul>${g.races.map((r) => {
         const t = total(r), top = r.cands.filter((c) => !c.wi);
@@ -210,13 +222,14 @@
     const e = E[r.e], t = total(r), max = Math.max(...r.cands.map((c) => c.votes || 0));
     current = r.id;
     document.title = `${raceName(r)}, ${eShort(e)} | Nebraska election results finder`;
-    const sibs = (byElection[r.e] || []).filter((x) => x !== r && x.office === r.office && x.district === r.district && x.term === r.term && x.ballot === r.ballot && x.group && r.group && x.recount === r.recount);
+    const sibs = (byElection[r.e] || []).filter((x) => x !== r && x.office === r.office && x.district === r.district && x.term === r.term && x.ballot === r.ballot && (x.group || r.group) && x.group !== r.group && x.recount === r.recount);
     let combined = "";
     if (sibs.length) {
       const all = [r, ...sibs], tally = {};
       for (const x of all) for (const c of x.cands) tally[c.name] = (tally[c.name] || 0) + (c.votes || 0);
       const ct = Object.values(tally).reduce((a, b) => a + b, 0);
-      combined = `<div class="callout"><p>The book prints this race in ${all.length} parts, one for each group of voters. This page shows <strong>${esc(r.group)}</strong>. Other part${sibs.length > 1 ? "s" : ""}: ${sibs.map((x) => `<a href="#r-${esc(x.id)}">${esc(x.group)}</a>`).join(", ")}.</p>
+      const gname = (x) => x.group || "All other voters";
+      combined = `<div class="callout"><p>The book prints this race in ${all.length} parts, one for each group of voters. This page shows <strong>${esc(gname(r))}</strong>. Other part${sibs.length > 1 ? "s" : ""}: ${sibs.map((x) => `<a href="#r-${esc(x.id)}">${esc(gname(x))}</a>`).join(", ")}.</p>
         <p>All groups together: ${Object.entries(tally).sort((a, b) => b[1] - a[1]).map(([n, v]) => `${esc(n)} ${num(v)} (${pct(v, ct)})`).join("; ")}.</p></div>`;
     }
     const notes = [];

@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Nebraska election results finder</title>
-  <meta name="claude:search" content="A search and lookup tool for Nebraska election results from 2002 to 2026, by race, candidate, county and election, taken from the Secretary of State's canvass books. Type a name, office or county to jump to its results, with county-by-county tables and vote shares. A plain, newspaper-style data app with tables and bars.">
+  <meta name="claude:search" content="A search and lookup tool for Nebraska election results, by race, candidate, county and election, taken from the Secretary of State's canvass books: President, Governor, U.S. Senate and U.S. House back to 1916, and every federal, statewide and legislative race from 2000 to 2026. Type a name, office or county to jump to its results, with county-by-county tables and vote shares. A plain, newspaper-style data app with tables and bars.">
   <link rel="icon" href="https://nebraska-journalism-ai.github.io/favicon.ico" sizes="any">
   <link rel="icon" type="image/png" sizes="32x32" href="https://nebraska-journalism-ai.github.io/icon-32.png">
   <link rel="icon" type="image/png" sizes="192x192" href="https://nebraska-journalism-ai.github.io/icon-192.png">
@@ -26,20 +26,22 @@
   <main id="main" class="wrap">
     <div class="finder" role="search">
       <label for="q">Find a race, candidate, county or election</label>
-      <input id="q" type="search" autocomplete="off" placeholder="Try Fortenberry, Legislature District 29, Lancaster or 2018 primary" aria-controls="hits" aria-describedby="q-help">
+      <input id="q" type="search" autocomplete="off" placeholder="Try Fortenberry, Norris, Legislature District 29, Lancaster or 1936" aria-controls="hits" aria-describedby="q-help">
       <p id="q-help" class="note">Results appear as you type. Press Enter to open the first one.</p>
       <ul id="hits" class="hits" hidden></ul>
     </div>
     <div id="view" aria-live="polite"><p class="note">Loading the results&hellip;</p></div>
     <section class="about" aria-labelledby="about-h">
       <h2 id="about-h">About the data</h2>
-      <p>County-by-county votes for President, U.S. Senate and House, the statewide offices, the Legislature, the State Board of Education and the University Regents, read from the Nebraska Secretary of State's canvass books. Data, method and every correction: <a href="https://github.com/nebraska-journalism-ai/nebraska-elections-data-archive">nebraska-elections-data-archive</a>.</p>
+      <p>County-by-county votes read from the Nebraska Secretary of State's canvass books. Data, method and every correction: <a href="https://github.com/nebraska-journalism-ai/nebraska-elections-data-archive">nebraska-elections-data-archive</a>.</p>
       <ul>
-        <li><strong>23 of the 28 elections from 2000 to 2026 are here.</strong> The 2000 primary and general, 2002 general, 2006 primary and 2008 primary are not extracted yet. A missing election means not done yet, not no data.</li>
-        <li>Judicial retention, local contests and ballot measures are not included.</li>
-        <li>The 2002, 2004 and 2012 primaries print some races twice: once for the party's own voters and once for nonpartisan voters who took that party's ballot. A candidate's full primary vote is the two added together.</li>
-        <li>Winners are marked only where the book marks them (2024 general, 2026 primary and general). Elsewhere the tables show votes, not outcomes.</li>
-        <li>Candidate names are as printed. Spellings of one person are grouped into one page, and groupings that are still being checked say so.</li>
+        <li><strong>2000 to 2026:</strong> every primary and general election, and the June 2022 special election in the 1st Congressional District. The races are President, U.S. Senate and House, the statewide offices, the Legislature, the State Board of Education and the University Regents.</li>
+        <li><strong>1916 to 1998:</strong> general elections only, and only the races for President, Governor, U.S. Senate and U.S. House. These votes were typed by hand from scans of the books. The presidential votes were compared with Wikipedia's county tables, but most of the rest have no outside source to check them against.</li>
+        <li>From 1968 to 1992 the books print new residents' votes for President as a separate table. A candidate's official vote is the two added together, and the race page shows both.</li>
+        <li>The 2000, 2002, 2004, 2008 and 2012 primaries print some races twice: once for the party's own voters and once for nonpartisan voters who took that party's ballot. A candidate's full primary vote is the two added together.</li>
+        <li>Winners are marked only where the book marks them: the 2022, 2024 and 2026 generals, the 2026 primary, and most races for President, Governor, U.S. Senate and U.S. House from 1972 to 1994. Elsewhere the tables show votes, not outcomes.</li>
+        <li>Judicial retention, local boards and ballot measures are in the archive but not in this finder.</li>
+        <li>Candidate names are as printed. Spellings of one person are grouped into one page. A few names were used by two different people, and each has a page of their own.</li>
       </ul>
     </section>
   </main>
